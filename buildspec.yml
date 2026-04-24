@@ -4,20 +4,17 @@ phases:
   pre_build:
     commands:
       - echo Logging into ECR...
-      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
-      - IMAGE_TAG=latest
-
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 539357031892.dkr.ecr.us-east-1.amazonaws.com
   build:
     commands:
       - echo Building Docker image...
-      - docker build -t $ECR_REPO_URI:$IMAGE_TAG .
-
+      - docker build -t my-app .
+      - docker tag my-app:latest 539357031892.dkr.ecr.us-east-1.amazonaws.com/my-app:latest
   post_build:
     commands:
       - echo Pushing to ECR...
-      - docker push $ECR_REPO_URI:$IMAGE_TAG
-      - printf '[{"name":"my-app","imageUri":"%s"}]' $ECR_REPO_URI:$IMAGE_TAG > imagedefinitions.json
-
+      - docker push 539357031892.dkr.ecr.us-east-1.amazonaws.com/my-app:latest
+      - printf '[{"name":"my-app","imageUri":"539357031892.dkr.ecr.us-east-1.amazonaws.com/my-app:latest"}]' > imagedefinitions.json
 artifacts:
   files:
     - imagedefinitions.json
